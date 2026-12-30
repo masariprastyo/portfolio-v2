@@ -3,7 +3,7 @@ import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Flow from '../../components/Flow.astro';
 import TerminalMap from '../../components/TerminalMap.astro';
-import { kinds, byKind, projects as list, places } from '../../data/projects';
+import { kinds, byKind, projects as list, places, month } from '../../data/projects';
 import Art from '../../components/Art.astro';
 import { t, link, contact, type Lang } from '../../data/site';
 export const getStaticPaths = () => [
@@ -37,7 +37,7 @@ const stats = [[list.length, s.stats.projects], [byKind('tos').length, s.stats.t
           <div>
             <h3><span class="count">{g.items.length}</span> {g.name[lang]}</h3>
             <p>{g.data.summary}</p>
-            <ul>{g.items.map((p) => <li>{p.short ?? p.name[lang]}</li>)}</ul>
+            <ul>{g.items.map((p) => <li>{p.short ?? p.name[lang]}{p.live && <span class="when">{month(p.live, lang)}</span>}</li>)}</ul>
             <a href={link(lang, `projects/${g.page}/`)} aria-label={`${s.detail}: ${g.name[lang]}`}>{s.detail}</a>
           </div>
         </article>

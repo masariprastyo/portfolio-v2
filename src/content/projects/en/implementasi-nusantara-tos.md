@@ -1,6 +1,6 @@
 ---
 title: Nusantara TOS implementation
-summary: Rolling out the Terminal Operating System at 12 terminals, from training to stable operations.
+summary: A Terminal Operating System now running at 20 terminals, from training to stable operations.
 order: 1
 period: 2023 – present
 systems: ["Praya", "Palapa", "Parama"]
@@ -9,7 +9,7 @@ steps: [2, 6, 7, 8]
 
 ## Context
 
-Nusantara TOS consists of three applications: Praya, Palapa and Parama. Each terminal rollout goes through training, SIT, UAT, vessel trial, go-live and stabilization.
+Nusantara TOS consists of three applications: Palapa (terminal operations), Praya (billing) and Parama (customer portal). Each terminal rollout goes through training, SIT, UAT, vessel trial, go-live and stabilization.
 
 ## What I did
 

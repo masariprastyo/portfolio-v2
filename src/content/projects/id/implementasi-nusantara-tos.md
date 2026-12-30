@@ -1,6 +1,6 @@
 ---
 title: Implementasi Nusantara TOS
-summary: Penerapan Terminal Operating System di 12 terminal, dari training sampai operasional stabil.
+summary: Terminal Operating System yang kini berjalan di 20 terminal, dari training sampai operasional stabil.
 order: 1
 period: 2023 – sekarang
 systems: ["Praya", "Palapa", "Parama"]
@@ -9,7 +9,7 @@ steps: [2, 6, 7, 8]
 
 ## Konteks
 
-Nusantara TOS terdiri dari tiga aplikasi, yaitu Praya, Palapa, dan Parama. Setiap penerapan di terminal melewati training, SIT, UAT, vessel trial, go-live, dan stabilisasi.
+Nusantara TOS terdiri dari tiga aplikasi, yaitu Palapa (operasional terminal), Praya (billing), dan Parama (portal pelanggan). Setiap penerapan di terminal melewati training, SIT, UAT, vessel trial, go-live, dan stabilisasi.
 
 ## Yang saya kerjakan
 

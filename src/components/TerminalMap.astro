@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { geoMercator, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
-import { places, projects, byPlace } from '../data/projects';
+import { places, projects, byPlace, month } from '../data/projects';
 import { t, type Lang } from '../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -32,7 +32,7 @@ const everywhere = projects.filter((p) => p.everywhere);
     {names.map((n) => (
       <div data-panel={n} hidden={n !== start}>
         <h2>{n}</h2>
-        <ul>{byPlace(n).map((p) => <li class={p.kind}>{p.name[lang].replace(new RegExp(`, (Terminal )?${n}( terminal)?$`), '')}</li>)}</ul>
+        <ul>{byPlace(n).map((p) => <li class={p.kind}>{p.name[lang].replace(new RegExp(`, (Terminal )?${n}( terminal)?$`), '')}{p.live && <span> (go-live {month(p.live, lang)})</span>}</li>)}</ul>
       </div>
     ))}
     </div>

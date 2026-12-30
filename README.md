@@ -13,7 +13,7 @@ npm run dev
 
 Tambahkan satu baris di `src/data/projects.ts`. Peta, daftar, dan jumlah proyek ikut berubah. Kelompoknya (`kind`):
 
-- `tos`: implementasi Nusantara TOS
+- `tos`: implementasi Nusantara TOS, ditulis sebagai tos('Nama terminal', 'tahun-bulan go-live', 'Lokasi peta')
 - `support`: aplikasi pendukung operasional
 - `cr`: change request
 

@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Art from '../../../components/Art.astro';
 import Coverage from '../../../components/Coverage.astro';
-import { kinds, byKind } from '../../../data/projects';
+import { kinds, byKind, month } from '../../../data/projects';
 import { t, link, type Lang } from '../../../data/site';
 export async function getStaticPaths() {
   const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -37,7 +37,7 @@ const { Content } = await render(project);
         <div><dt>{s.period}</dt><dd>{d.period}</dd></div>
         {d.systems.length > 0 && <div><dt>{s.systems}</dt><dd>{d.systems.join(', ')}</dd></div>}
       </dl>
-      <div class="prose"><Content /><h2>{s.related} ({related.length})</h2><ul>{related.map((r) => <li>{r.name[lang]}</li>)}</ul></div>
+      <div class="prose"><Content /><h2>{s.related} ({related.length})</h2><ul>{related.map((r) => <li>{r.short ?? r.name[lang]}{r.live && `, go-live ${month(r.live, lang)}`}</li>)}</ul></div>
     </div>
     <p class="next">{s.next}<br /><a href={link(lang, `projects/${next.id.split('/')[1]}/`)}>{next.data.title}</a></p>
     </div>

@@ -6,16 +6,19 @@ export type Kind = 'tos' | 'support' | 'cr';
 export const places: Record<string, { at: [number, number]; side: 'left' | 'right' | 'top' | 'bottom' }> = {
   Belawan: { at: [98.69, 3.79], side: 'right' },
   'Teluk Bayur': { at: [100.37, -1.0], side: 'left' },
+  Perawang: { at: [101.6, 0.66], side: 'right' },
   Jambi: { at: [103.67, -1.53], side: 'right' },
   Palembang: { at: [104.78, -2.98], side: 'right' },
   Panjang: { at: [105.32, -5.47], side: 'left' },
   Jakarta: { at: [106.88, -6.1], side: 'right' },
   Pontianak: { at: [109.34, -0.02], side: 'right' },
   Banjarmasin: { at: [114.56, -3.32], side: 'bottom' },
-  Makassar: { at: [119.41, -5.12], side: 'right' },
+  Makassar: { at: [119.41, -5.12], side: 'bottom' },
   Pantoloan: { at: [119.86, -0.71], side: 'right' },
+  Kendari: { at: [122.58, -3.97], side: 'right' },
   Kupang: { at: [123.53, -10.2], side: 'right' },
   Bitung: { at: [125.2, 1.44], side: 'right' },
+  Ambon: { at: [128.18, -3.69], side: 'right' },
   Sorong: { at: [131.25, -0.88], side: 'top' },
   Jayapura: { at: [140.71, -2.54], side: 'left' },
 };
@@ -27,12 +30,15 @@ export const kinds: { key: Kind; page: string; name: Text }[] = [
   { key: 'cr', page: 'change-request', name: { id: 'Change request', en: 'Change requests' } },
 ];
 
-interface Project { kind: Kind; name: Text; short?: string; place?: string; everywhere?: boolean }
+interface Project { kind: Kind; name: Text; short?: string; live?: string; place?: string; everywhere?: boolean }
 const same = (s: string): Text => ({ id: s, en: s });
-const tos = (terminal: string, place = terminal): Project => ({
-  kind: 'tos', place, short: terminal,
-  name: { id: `Implementasi Nusantara TOS, ${terminal}`, en: `Nusantara TOS implementation, ${terminal}` },
+// Terminal Nusantara TOS: nama, bulan go-live (tahun-bulan), lokasi pada peta.
+const tos = (terminal: string, live: string, place = terminal): Project => ({
+  kind: 'tos', place, short: terminal, live,
+  name: { id: `Nusantara TOS, ${terminal}`, en: `Nusantara TOS, ${terminal}` },
 });
+export const month = (live: string, lang: Lang) =>
+  new Date(`${live}-15T00:00:00Z`).toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const ceisa = (site: string, place = site): Project => ({
   kind: 'support', place,
   name: { id: `Implementasi CEISA 4.0, ${site}`, en: `CEISA 4.0 implementation, ${site}` },
@@ -40,9 +46,26 @@ const ceisa = (site: string, place = site): Project => ({
 
 // Semua proyek. Tambahkan satu baris di sini; peta, daftar, dan jumlahnya ikut berubah.
 export const projects: Project[] = [
-  tos('Teluk Bayur'), tos('Jambi'), tos('Palembang'), tos('Panjang'),
-  tos('T009 Jakarta', 'Jakarta'), tos('Pontianak'), tos('Banjarmasin'), tos('Pantoloan'),
-  tos('Kupang'), tos('Bitung'), tos('Sorong'), tos('Jayapura'),
+  tos('T009 Priok', '2022-02', 'Jakarta'),
+  tos('Terminal Petikemas Makassar (TPM)', '2022-10', 'Makassar'),
+  tos('Ambon', '2023-08'),
+  tos('Pontianak', '2023-09'),
+  tos('Makassar New Port (MNP)', '2023-12', 'Makassar'),
+  tos('Palembang', '2023-12'),
+  tos('Belawan', '2023-12'),
+  tos('Panjang', '2023-12'),
+  tos('Bitung', '2024-09'),
+  tos('Teluk Bayur', '2024-11'),
+  tos('Jambi', '2024-12'),
+  tos('Kupang', '2024-12'),
+  tos('Jayapura', '2025-02'),
+  tos('Sorong', '2025-07'),
+  tos('Pantoloan', '2025-12'),
+  tos('Kendari', '2025-12'),
+  tos('TP 2 Internasional', '2026-01', 'Jakarta'),
+  tos('Perawang', '2026-04'),
+  tos('Banjarmasin', '2026-11'),
+  tos('Terminal 2 Petikemas', '2026-12', 'Jakarta'),
   ceisa('TP 2 Internasional Jakarta', 'Jakarta'), ceisa('Pontianak'), ceisa('Banjarmasin'), ceisa('Makassar'),
   { kind: 'support', place: 'Panjang', name: { id: 'Customs Module, Terminal Panjang', en: 'Customs Module, Panjang terminal' } },
   { kind: 'support', place: 'Makassar', name: same('VGM, Makassar') },

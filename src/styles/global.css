@@ -102,15 +102,18 @@ dd { margin: 0; }
 .groups article > div { padding: 1.5rem 1.6rem 1.6rem; display: flex; flex-direction: column; gap: .75rem; flex: 1; }
 .groups .art { height: 11rem; }
 .groups h3 { font-size: 1.5rem; display: flex; gap: .7rem; align-items: center; }
+.groups .tos li { display: flex; justify-content: space-between; gap: .75rem; }
+.when { color: var(--soft); font-size: .9375rem; white-space: nowrap; }
+.panels li span { color: var(--pale); }
 .count { background: var(--crane); color: #08313d; border-radius: 5px; min-width: 2.4rem; padding: .3rem .4rem; text-align: center; font-size: 1.25rem; line-height: 1.2; }
 .groups li { padding-block: .5rem; border-top: 1px solid var(--line); line-height: 1.4; }
 .groups a { margin-top: auto; padding-top: .5rem; align-self: flex-start; font-weight: 650; }
-.groups .tos ul { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 1.5rem; }
+.groups .tos ul { display: grid; column-gap: 2rem; }
 @media (min-width: 860px) {
   .groups { grid-template-columns: repeat(2, 1fr); }
   .groups .tos { grid-column: 1 / -1; flex-direction: row; }
-  .groups .tos .art { width: 42%; height: auto; }
-  .groups .tos ul { grid-template-columns: repeat(3, 1fr); }
+  .groups .tos .art { width: 34%; height: auto; }
+  .groups .tos ul { grid-template-columns: repeat(2, 1fr); }
 }
 
 .flow { margin-top: 2rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
