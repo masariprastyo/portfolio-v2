@@ -19,32 +19,99 @@ const everywhere = projects.filter((p) => p.everywhere);
 ---
 <div class="map">
   <div class="sea">
-    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path class="land" d={d} /></svg>
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path class="land" d={d} /><path class="route" /><circle class="ship" r="7" /></svg>
     {names.map((n) => {
       const [x, y] = projection(places[n].at)!;
       return <button type="button" class={places[n].side} style={`left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`} data-place={n} aria-pressed={n === start ? 'true' : 'false'}><span>{n}</span></button>;
     })}
   </div>
-  <p class="hint">{s.hint}</p>
+  <div class="tools"><p class="hint">{s.hint}</p><button class="pause" type="button" hidden data-pause={s.pause} data-play={s.play}>{s.pause}</button></div>
   <label>{s.pick} <select>{names.map((n) => <option selected={n === start}>{n}</option>)}</select></label>
   <div class="at" aria-live="polite">
+    <div class="panels">
     {names.map((n) => (
       <div data-panel={n} hidden={n !== start}>
         <h2>{n}</h2>
         <ul>{byPlace(n).map((p) => <li class={p.kind}>{p.name[lang].replace(new RegExp(`, (Terminal )?${n}( terminal)?$`), '')}</li>)}</ul>
       </div>
     ))}
+    </div>
     <p>{s.everywhere}: {everywhere.map((p) => p.name[lang].split(',')[0]).join(', ')}.</p>
   </div>
 </div>
 <script>
-  const map = document.querySelector('.map')!;
+  const map = document.querySelector<HTMLElement>('.map')!;
   const select = map.querySelector('select')!;
+  const at = map.querySelector('.at')!;
+  const pause = map.querySelector<HTMLButtonElement>('.pause')!;
+  const route = map.querySelector<SVGPathElement>('.route')!;
+  const ship = map.querySelector<SVGCircleElement>('.ship')!;
+  const points = [...map.querySelectorAll<HTMLElement>('[data-place]')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const names = points.map((b) => b.dataset.place!);
+  let current = select.value;
+  let voyage = 0; // nomor pelayaran; yang lama berhenti saat yang baru mulai
+
   const show = (place: string) => {
-    map.querySelectorAll<HTMLElement>('[data-place]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.place === place)));
+    current = place;
+    points.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.place === place)));
     map.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== place));
     select.value = place;
   };
-  map.querySelectorAll<HTMLElement>('[data-place]').forEach((b) => b.addEventListener('click', () => show(b.dataset.place!)));
-  select.addEventListener('change', () => show(select.value));
+  const xy = (place: string) => {
+    const b = points[names.indexOf(place)];
+    return [parseFloat(b.style.left) * 12, parseFloat(b.style.top) * 4.8];
+  };
+  // Gambar rute dari lokasi sekarang ke tujuan, dengan kapal di ujungnya.
+  const sail = (to: string, ms: number, arrive?: () => void) => {
+    const id = ++voyage;
+    if (calm.matches || to === current) { arrive?.(); return; }
+    const [x1, y1] = xy(current), [x2, y2] = xy(to);
+    const lift = Math.min(90, Math.hypot(x2 - x1, y2 - y1) * 0.25);
+    route.setAttribute('d', `M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 - lift} ${x2} ${y2}`);
+    const length = route.getTotalLength();
+    route.style.strokeDasharray = String(length);
+    route.style.opacity = ship.style.opacity = '1';
+    const began = performance.now();
+    const frame = (now: number) => {
+      if (id !== voyage) return;
+      const k = Math.min(1, Math.max(0, (now - began) / ms));
+      const e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
+      const p = route.getPointAtLength(length * e);
+      route.style.strokeDashoffset = String(length * (1 - e));
+      ship.setAttribute('cx', String(p.x)); ship.setAttribute('cy', String(p.y));
+      if (k < 1) requestAnimationFrame(frame);
+      else { route.style.opacity = ship.style.opacity = '0'; arrive?.(); }
+    };
+    requestAnimationFrame(frame);
+  };
+
+  // Tur otomatis: berhenti saat dijeda, tidak terlihat, atau pengunjung memilih sendiri.
+  let touring = !calm.matches, visible = false, over = false;
+  const label = () => (pause.textContent = touring ? pause.dataset.pause! : pause.dataset.play!);
+  const setTour = (on: boolean) => {
+    touring = on;
+    at.setAttribute('aria-live', on ? 'off' : 'polite');
+    label();
+  };
+  const choose = (place: string) => {
+    setTour(false);
+    sail(place, 700);
+    show(place);
+  };
+  points.forEach((b) => b.addEventListener('click', () => choose(b.dataset.place!)));
+  select.addEventListener('change', () => choose(select.value));
+  pause.addEventListener('click', () => { if (touring) { voyage++; route.style.opacity = ship.style.opacity = '0'; } setTour(!touring); over = false; });
+  map.addEventListener('pointerenter', (e) => (over = e.pointerType === 'mouse'));
+  map.addEventListener('pointerleave', () => (over = false));
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 }).observe(map);
+  if (!calm.matches) {
+    pause.hidden = false;
+    setTour(true);
+    setInterval(() => {
+      if (!touring || !visible || over || document.hidden || (document.activeElement !== pause && map.contains(document.activeElement))) return;
+      const next = names[(names.indexOf(current) + 1) % names.length];
+      sail(next, 1300, () => show(next));
+    }, 4800);
+  }
 </script>

@@ -53,6 +53,15 @@ const pageTitle = title ? `${title} | Masari Pras Tyo` : s.title;
       </div>
     </footer>
     <script>
+      // Animasi sekali jalan ketika gambar proyek atau alur kerja mulai terlihat.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.replace('wait', 'play');
+          seen.unobserve(e.target);
+        }), { threshold: 0.35 });
+        document.querySelectorAll('.groups .art, .flow').forEach((el) => { el.classList.add('wait'); seen.observe(el); });
+      }
       document.getElementById('theme')!.addEventListener('click', () => {
         const root = document.documentElement;
         const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;

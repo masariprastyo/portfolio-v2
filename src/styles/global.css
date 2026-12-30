@@ -55,7 +55,7 @@ dd { margin: 0; }
 .sea { position: relative; }
 .sea svg { display: block; width: 100%; height: auto; }
 .sea .land { fill: #1a5566; stroke: #34788b; stroke-width: 1.2; }
-.sea button { position: absolute; width: 1.75rem; height: 1.75rem; margin: -.875rem 0 0 -.875rem; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; font: 600 .875rem/1 'Red Hat Text Variable', sans-serif; }
+.sea button[data-place] { position: absolute; width: 1.75rem; height: 1.75rem; margin: -.875rem 0 0 -.875rem; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; font: 600 .875rem/1 'Red Hat Text Variable', sans-serif; }
 .sea button::before { content: ''; position: absolute; inset: .5rem; background: var(--pale); border-radius: 2px; }
 .sea button:hover::before { inset: .35rem; background: #fff; }
 .sea button[aria-pressed='true']::before { inset: .3rem; background: var(--crane); }
@@ -63,13 +63,20 @@ dd { margin: 0; }
 .sea button span { position: absolute; white-space: nowrap; text-shadow: 0 0 3px var(--deep), 0 0 3px var(--deep), 0 0 6px var(--deep); }
 .sea .right span { left: 1.55rem; top: .4rem; } .sea .left span { right: 1.55rem; top: .4rem; }
 .sea .top span { bottom: 1.5rem; left: 50%; transform: translateX(-50%); } .sea .bottom span { top: 1.6rem; left: 50%; transform: translateX(-50%); }
-.map .hint { color: var(--pale); font-size: .9375rem; margin-top: .75rem; }
+.sea .route { fill: none; stroke: var(--crane); stroke-width: 3; opacity: 0; transition: opacity .5s; }
+.sea .ship { fill: #fff; stroke: var(--crane); stroke-width: 4; opacity: 0; transition: opacity .3s; }
+.tools { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between; margin-top: .75rem; font-size: .9375rem; color: var(--pale); }
+.pause { font: inherit; color: inherit; background: none; border: 0; padding: .15rem 0; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.pause:hover { color: #fff; }
+.panels { display: grid; }
+.panels > div { grid-area: 1 / 1; }
+.panels > [data-panel][hidden] { display: block !important; visibility: hidden; }
 .map label { display: none; }
-.at { background: var(--deeper); border-left: 5px solid var(--crane); border-radius: 0 6px 6px 0; padding: 1rem 1.25rem; margin-top: 1rem; font-size: 1rem; line-height: 1.45; min-height: 9.9rem; display: flex; flex-direction: column; gap: .6rem; }
+.at { background: var(--deeper); border-left: 5px solid var(--crane); border-radius: 0 6px 6px 0; padding: 1rem 1.25rem; margin-top: 1rem; font-size: 1rem; line-height: 1.45; display: flex; flex-direction: column; gap: .6rem; }
 .at h2 { font-size: 1.1875rem; margin-bottom: .35rem; }
 .at p { color: var(--pale); font-size: .9375rem; margin-top: auto; }
 @media (max-width: 639px) {
-  .sea button { pointer-events: none; } .sea button span { display: none; }
+  .sea button[data-place] { pointer-events: none; } .sea button span { display: none; }
   .sea button::before { inset: .55rem; }
   .map .hint { display: none; }
   .map label { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
@@ -174,4 +181,35 @@ footer ul { display: flex; flex-wrap: wrap; gap: .75rem 2rem; font-weight: 600; 
 @media (min-width: 860px) { .body { grid-template-columns: 1fr 2.4fr; } }
 .next { margin-block: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--soft); }
 .next a { font: 700 1.375rem 'Red Hat Display Variable', sans-serif; color: var(--ink); }
+
+/* Gerak. Semuanya mati kalau pengunjung memilih "kurangi gerakan" di perangkatnya. */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Peralihan halaman: header diam, ilustrasi proyek berpindah ke halaman detailnya. */
+  @view-transition { navigation: auto; }
+  .top { view-transition-name: header; }
+  ::view-transition-group(*) { animation-duration: .4s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+
+  .sea button::before { transition: inset .2s, background-color .2s; }
+  .sea button[aria-pressed='true']::after { content: ''; position: absolute; inset: .3rem; border: 2px solid var(--crane); border-radius: 3px; animation: ping 2.4s ease-out infinite; }
+  .panels > div:not([hidden]) { animation: appear .35s; }
+  .button { transition: background-color .2s, border-color .2s; }
+  .groups article { transition: border-color .2s; }
+
+  .wait .box, .wait .node, .wait .link, .wait .mark, .wait .step { opacity: 0; }
+  .wait .wires { clip-path: inset(0 100% 0 0); }
+  .play .box { animation: drop .5s calc(var(--i) * 80ms) cubic-bezier(.2, .8, .3, 1) backwards; }
+  .link { stroke-dasharray: 1; }
+  .play .link { animation: draw .5s calc(var(--i) * 90ms) ease-out backwards; }
+  .play .node { animation: appear .4s calc(.3s + var(--i) * 90ms) backwards; }
+  .play .mark { animation: settle .7s .2s cubic-bezier(.3, 0, .1, 1) backwards; }
+  .play .wires { animation: reveal 1.7s .15s linear backwards; }
+  .play .step { animation: appear .35s calc((var(--c) - 2) * .22s) backwards; }
+}
+@keyframes ping { to { transform: scale(2.4); opacity: 0; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-45px); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes settle { from { opacity: 0; transform: translateY(58px); } }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
