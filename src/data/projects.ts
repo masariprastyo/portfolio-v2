@@ -122,6 +122,9 @@ export const byYear = () => {
   const years = [...new Set(byKind('tos').map((p) => p.live!.slice(0, 4)))].sort();
   return years.map((year) => ({ year, items: byKind('tos').filter((p) => p.live!.startsWith(year)) }));
 };
+// Rute tur peta: terminal menurut tanggal go-live. Urutan baris di atas sudah kronologis,
+// jadi terminal pada bulan yang sama mengikuti urutan daftarnya.
+export const voyage = () => byKind('tos').filter((p) => p.live && p.place).sort((a, b) => a.live!.localeCompare(b.live!));
 export const byGroup = (key: string) => projects.filter((p) => p.group === key);
 
 export const apps: { name: string; role: Text; desc: Text }[] = [

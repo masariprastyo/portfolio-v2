@@ -106,11 +106,16 @@ dd { margin: 0; }
 .panels { display: grid; }
 .panels > div { grid-area: 1 / 1; }
 .panels > [data-panel][hidden] { display: block !important; visibility: hidden; }
+.sea .date { position: absolute; top: 0; right: 0; text-align: right; line-height: 1.25; font-size: .8125rem; color: var(--pale); pointer-events: none; transition: opacity .3s; }
+.date span { display: block; } .date strong { display: block; color: var(--crane); font: 750 1.375rem/1.15 'Red Hat Display Variable', sans-serif; }
+.date.off { opacity: 0; }
+.panels li.now { color: var(--crane); font-weight: 600; } .panels li.now span { color: inherit; font-weight: 400; }
 .map label { display: none; }
 .at { background: var(--deeper); border-left: 5px solid var(--crane); border-radius: 0 6px 6px 0; padding: 1rem 1.25rem; margin-top: 1rem; font-size: 1rem; line-height: 1.45; display: flex; flex-direction: column; gap: .6rem; }
 .at h2 { font-size: 1.1875rem; margin-bottom: .35rem; }
 .at p { color: var(--pale); font-size: .9375rem; margin-top: auto; }
 @media (max-width: 639px) {
+  .sea .date { font-size: .6875rem; } .date strong { font-size: .9375rem; }
   .sea button[data-place] { pointer-events: none; } .sea button span { display: none; }
   .sea button::before { inset: .55rem; }
   .map .hint { display: none; }

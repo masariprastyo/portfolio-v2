@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { geoMercator, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
-import { places, projects, byPlace, month } from '../data/projects';
+import { places, projects, byPlace, month, voyage } from '../data/projects';
 import { t, type Lang } from '../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -13,17 +13,20 @@ const indonesia = (feature(atlas, atlas.objects.countries) as any).features.find
 const W = 1200, H = 480;
 const projection = geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], indonesia);
 const d = geoPath(projection).digits(1)(indonesia);
-const start = 'Pontianak';
+const route = voyage();
+const stops = route.map((p) => ({ place: p.place, terminal: p.short, date: month(p.live!, lang) }));
+const start = stops[0]?.place ?? Object.keys(places)[0];
 const names = Object.keys(places);
 const everywhere = projects.filter((p) => p.everywhere);
 ---
-<div class="map">
+<div class="map" data-stops={JSON.stringify(stops)}>
   <div class="sea">
     <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path class="land" d={d} /><path class="route" /><circle class="ship" r="7" /></svg>
     {names.map((n) => {
       const [x, y] = projection(places[n].at)!;
       return <button type="button" class={places[n].side} style={`left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`} data-place={n} aria-pressed={n === start ? 'true' : 'false'}><span>{n}</span></button>;
     })}
+    <p class="date" aria-hidden="true"><span>Go-live</span><strong>{stops[0]?.date}</strong><span class="count-of">1 / {stops.length}</span></p>
   </div>
   <p class="hint">{s.hint}</p>
   <label>{s.pick} <select>{names.map((n) => <option selected={n === start}>{n}</option>)}</select></label>
@@ -33,7 +36,7 @@ const everywhere = projects.filter((p) => p.everywhere);
     {names.map((n) => (
       <div data-panel={n} hidden={n !== start}>
         <h2>{n}</h2>
-        <ul>{byPlace(n).map((p) => <li class={p.kind}>{p.name[lang].replace(new RegExp(`, (Terminal )?${n}( terminal)?$`), '')}{p.live && <span> (go-live {month(p.live, lang)})</span>}</li>)}</ul>
+        <ul>{byPlace(n).map((p) => <li class={p.kind} data-terminal={p.kind === 'tos' ? p.short : undefined}>{p.name[lang].replace(new RegExp(`, (Terminal )?${n}( terminal)?$`), '')}{p.live && <span> (go-live {month(p.live, lang)})</span>}</li>)}</ul>
       </div>
     ))}
     </div>
@@ -50,6 +53,22 @@ const everywhere = projects.filter((p) => p.everywhere);
   const points = [...map.querySelectorAll<HTMLElement>('[data-place]')];
   const names = points.map((b) => b.dataset.place!);
   let current = select.value;
+
+  // Perhentian tur: terminal menurut tanggal go-live, lalu lokasi tanpa tanggal secara acak.
+  type Stop = { place: string; terminal?: string; date?: string };
+  const dated: Stop[] = JSON.parse(map.dataset.stops!);
+  const undated = names.filter((n) => !dated.some((s) => s.place === n));
+  const plan = (): Stop[] => [...dated, ...undated.map((place) => ({ place, r: Math.random() })).sort((a, b) => a.r - b.r)];
+  let stops = plan(), leg = 0;
+  const date = map.querySelector<HTMLElement>('.date')!;
+  const mark = (stop?: Stop) => {
+    date.classList.toggle('off', !stop?.date);
+    if (stop?.date) {
+      date.querySelector('strong')!.textContent = stop.date;
+      date.querySelector('.count-of')!.textContent = `${dated.indexOf(stop) + 1} / ${dated.length}`;
+    }
+    map.querySelectorAll<HTMLElement>('[data-terminal]').forEach((li) => li.classList.toggle('now', li.dataset.terminal === stop?.terminal));
+  };
   let voyage = 0; // nomor pelayaran; yang lama berhenti saat yang baru mulai
 
   const show = (place: string) => {
@@ -92,12 +111,15 @@ const everywhere = projects.filter((p) => p.everywhere);
     tour.hold(9000);
     sail(place, 700);
     show(place);
+    mark(dated.find((s) => s.place === place));
   };
   const tour = whileVisible(map, 4200, () => {
     at.setAttribute('aria-live', 'off');
-    const next = names[(names.indexOf(current) + 1) % names.length];
-    sail(next, 1300, () => show(next));
+    if (++leg >= stops.length) { stops = plan(); leg = 0; }
+    const stop = stops[leg];
+    sail(stop.place, 1300, () => { show(stop.place); mark(stop); });
   });
   points.forEach((b) => b.addEventListener('click', () => choose(b.dataset.place!)));
   select.addEventListener('change', () => choose(select.value));
+  mark(dated[0]);
 </script>
