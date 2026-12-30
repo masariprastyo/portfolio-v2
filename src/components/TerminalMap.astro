@@ -27,6 +27,7 @@ const everywhere = projects.filter((p) => p.everywhere);
   </div>
   <p class="hint">{s.hint}</p>
   <label>{s.pick} <select>{names.map((n) => <option selected={n === start}>{n}</option>)}</select></label>
+  <slot />
   <div class="at" aria-live="polite">
     <div class="panels">
     {names.map((n) => (
