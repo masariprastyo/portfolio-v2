@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import Art from '../../../components/Art.astro';
 import Coverage from '../../../components/Coverage.astro';
 import { baProjects } from '../../../data/projects';
 import { t, link, type Lang } from '../../../data/site';
@@ -20,10 +21,16 @@ const related = baProjects.filter((g) => g.page === slug).flatMap((g) => g.items
 const { Content } = await render(project);
 ---
 <Base lang={lang} title={d.title} description={d.summary} path={`projects/${slug}/`}>
-  <article class="wrap case">
+  <article class="case">
+    <div class="hero"><div class="wrap">
+    <div class="intro">
     <a href={`${link(lang)}#work`}>{s.back}</a>
     <h1>{d.title}</h1>
-    <p class="sum">{d.summary}</p>
+    <p>{d.summary}</p>
+    </div>
+    <Art slug={slug} />
+    </div></div>
+    <div class="wrap">
     {d.steps.length > 0 && <><h2 class="cov-title">{s.coverage}</h2><Coverage lang={lang} active={d.steps} labels /></>}
     <div class="body">
       <dl>
@@ -34,5 +41,6 @@ const { Content } = await render(project);
       <div class="prose"><Content />{related.length > 0 && <><h2>{s.related}</h2><ul>{related.map((r) => <li>{r[lang]}</li>)}</ul></>}</div>
     </div>
     <p class="next">{s.next}<br /><a href={link(lang, `projects/${next.id.split('/')[1]}/`)}>{next.data.title}</a></p>
+    </div>
   </article>
 </Base>

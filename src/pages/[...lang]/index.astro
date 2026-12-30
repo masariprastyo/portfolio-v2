@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Flow from '../../components/Flow.astro';
 import TerminalMap from '../../components/TerminalMap.astro';
 import { baProjects } from '../../data/projects';
-import Coverage from '../../components/Coverage.astro';
+import Art from '../../components/Art.astro';
 import { t, link, contact, type Lang } from '../../data/site';
 export const getStaticPaths = () => [
   { params: { lang: undefined }, props: { lang: 'id' as Lang } },
@@ -15,41 +15,58 @@ const s = t[lang];
 const projects = (await getCollection('projects', (p) => p.id.startsWith(`${lang}/`))).sort((a, b) => a.data.order - b.data.order);
 ---
 <Base lang={lang}>
-  <section class="hero wrap">
-    <h1>{s.headline}</h1>
-    <div class="intro">
-      <p>{s.intro}</p>
-      <p class="actions"><a class="button" href={`mailto:${contact.email}`}>{s.cta}</a><a href={contact.linkedin}>LinkedIn</a></p>
+  <section class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <h1>{s.headline}</h1>
+        <p>{s.intro}</p>
+        <p class="actions"><a class="button" href={`mailto:${contact.email}`}>{s.cta}</a><a class="button ghost" href={contact.linkedin}>LinkedIn</a></p>
+      </div>
+      <TerminalMap lang={lang} />
+      <ul class="stats">{s.stats.map(([n, l]) => <li><strong>{n}</strong> <span>{l}</span></li>)}</ul>
     </div>
   </section>
-  <section class="wrap how">
-    <div class="how-head"><h2>{s.flowTitle}</h2><p>{s.flowHint}</p></div>
-    <Flow lang={lang} />
-  </section>
-  <section class="wrap" id="terminals">
-    <h2>{s.mapTitle}</h2>
-    <p class="lead">{s.mapIntro}</p>
-    <TerminalMap lang={lang} />
-  </section>
-  <section class="wrap" id="work">
+  <section class="wrap block" id="work">
     <h2>{s.workTitle}</h2>
     <p class="lead">{s.workIntro}</p>
-    <ul class="projects">
-      {projects.map((p) => (
-        <li>
-          <h3><a href={link(lang, `projects/${p.id.split('/')[1]}/`)}>{p.data.title}</a></h3>
-          <p>{p.data.summary}</p>
-          <div class="side">{p.data.steps.length > 0 && <Coverage lang={lang} active={p.data.steps} />}<span>{p.data.period}</span></div>
-        </li>
-      ))}
+    <ul class="cards">
+      {projects.map((p) => {
+        const slug = p.id.split('/')[1];
+        return (
+          <li>
+            <Art slug={slug} />
+            <div>
+              <h3><a href={link(lang, `projects/${slug}/`)}>{p.data.title}</a></h3>
+              <p>{p.data.summary}</p>
+              <p class="meta">{p.data.period}</p>
+            </div>
+          </li>
+        );
+      })}
     </ul>
-    <h2 class="all-title">{s.allTitle}</h2>
-    <p class="lead">{s.allIntro}</p>
-    <div class="all">
-      {baProjects.map((g) => <div><h3>{g.title[lang]}</h3><ul>{g.items.map((i) => <li>{i[lang]}</li>)}</ul></div>)}
+  </section>
+  <section class="tint">
+    <div class="wrap block">
+      <h2>{s.flowTitle}</h2>
+      <p class="lead">{s.flowHint}</p>
+      <Flow lang={lang} />
     </div>
   </section>
-  <section class="wrap" id="career">
+  <section class="wrap block" id="all">
+    <div class="all">
+      <div>
+        <h2>{s.allTitle}</h2>
+        <p class="lead">{s.allIntro}</p>
+        <div class="picks" hidden>
+          {baProjects.map((g, i) => <button type="button" aria-pressed={i === 1 ? 'true' : 'false'}><span>{g.title[lang]}</span><span>{g.items.length}</span></button>)}
+        </div>
+      </div>
+      <div class="lists">
+        {baProjects.map((g) => <div class="list"><h3>{g.title[lang]}</h3><ul>{g.items.map((i) => <li>{i[lang]}</li>)}</ul></div>)}
+      </div>
+    </div>
+  </section>
+  <section class="tint" id="career"><div class="wrap block">
     <h2>{s.careerTitle}</h2>
     <p class="lead">{s.careerIntro}</p>
     <ol class="career">
@@ -60,5 +77,19 @@ const projects = (await getCollection('projects', (p) => p.id.startsWith(`${lang
       <div><h3>{s.eduTitle}</h3><ul>{s.edu.map((e) => <li>{e}</li>)}</ul></div>
       <div><h3>{s.earlierTitle}</h3><dl>{s.earlier.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
     </div>
-  </section>
+  </div></section>
 </Base>
+<script>
+  // Tanpa JavaScript semua daftar tampil; dengan JavaScript hanya bidang yang dipilih.
+  const picks = document.querySelector<HTMLElement>('.picks')!;
+  const lists = [...document.querySelectorAll<HTMLElement>('.list')];
+  const buttons = [...picks.querySelectorAll('button')];
+  const show = (n: number) => {
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+    lists.forEach((l, i) => (l.hidden = i !== n));
+  };
+  buttons.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  picks.hidden = false;
+  document.querySelector('.lists')!.classList.add('single');
+  show(1);
+</script>

@@ -5,7 +5,7 @@ type Text = Record<Lang, string>;
 export const terminals: { name: string; at: [number, number]; as: 'qa' | 'ba'; side: 'left' | 'right' | 'top' | 'bottom' }[] = [
   { name: 'Pantoloan', at: [119.86, -0.71], as: 'ba', side: 'right' },
   { name: 'Banjarmasin', at: [114.56, -3.32], as: 'ba', side: 'bottom' },
-  { name: 'Pontianak', at: [109.34, -0.02], as: 'qa', side: 'left' },
+  { name: 'Pontianak', at: [109.34, -0.02], as: 'qa', side: 'right' },
   { name: 'Panjang', at: [105.32, -5.47], as: 'qa', side: 'left' },
   { name: 'Palembang', at: [104.78, -2.98], as: 'qa', side: 'right' },
   { name: 'Teluk Bayur', at: [100.37, -1.0], as: 'qa', side: 'left' },
