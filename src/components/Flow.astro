@@ -1,0 +1,51 @@
+---
+import { lanes, steps } from '../data/flow';
+import { t, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const start = 2;
+// Garis penghubung: tengah kolom ke tengah kolom berikutnya, siku di antaranya.
+const path = steps.map((st, i) => {
+  const x = i * 100 + 50, y = st.lane * 100 + 50;
+  return i === 0 ? `M${x} ${y}` : `H${i * 100} V${y} H${x}`;
+}).join(' ');
+---
+<div class="flow">
+  <div class="board">
+    {lanes.map((l, i) => <div class:list={['lane', { mine: i === 1 }]} style={`--r:${i + 1}`}><span>{l[lang]}</span></div>)}
+    <svg class="wires" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true"><path d={path} /></svg>
+    {steps.map((st, i) => (
+      <button type="button" class:list={['step', { mine: st.lane === 1 }]} style={`--c:${i + 2};--r:${st.lane + 1}`}
+        aria-pressed={i === start ? 'true' : 'false'} data-detail={st.detail[lang]} data-output={st.output[lang]}>
+        <span class="who">{lanes[st.lane][lang]}</span>
+        <span class="what">{st.name[lang]}</span>
+      </button>
+    ))}
+  </div>
+  <div class="detail" aria-live="polite">
+    <h3>{steps[start].name[lang]}</h3>
+    <p class="text">{steps[start].detail[lang]}</p>
+    <p class="out"><strong>{s.output}</strong> <span>{steps[start].output[lang]}</span></p>
+  </div>
+</div>
+<script>
+  const flow = document.querySelector('.flow')!;
+  const detail = flow.querySelector<HTMLElement>('.detail')!;
+  const buttons = [...flow.querySelectorAll<HTMLButtonElement>('.step')];
+  const narrow = matchMedia('(max-width: 859px)');
+  // Di layar sempit, penjelasan muncul tepat di bawah langkah yang dipilih.
+  const place = () => {
+    const current = buttons.find((b) => b.getAttribute('aria-pressed') === 'true')!;
+    narrow.matches ? current.after(detail) : flow.append(detail);
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    detail.querySelector('h3')!.textContent = b.querySelector('.what')!.textContent;
+    detail.querySelector('.text')!.textContent = b.dataset.detail!;
+    detail.querySelector('.out span')!.textContent = b.dataset.output!;
+    place();
+  }));
+  narrow.addEventListener('change', place);
+  place();
+</script>

@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Coverage from '../../../components/Coverage.astro';
+import { baProjects } from '../../../data/projects';
+import { t, link, type Lang } from '../../../data/site';
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((project) => {
+    const [lang, slug] = project.id.split('/') as [Lang, string];
+    const same = all.filter((p) => p.id.startsWith(`${lang}/`));
+    const next = same[(same.indexOf(project) + 1) % same.length];
+    return { params: { lang: lang === 'en' ? 'en' : undefined, slug }, props: { project, lang, slug, next } };
+  });
+}
+const { project, lang, slug, next } = Astro.props;
+const s = t[lang];
+const d = project.data;
+const related = baProjects.filter((g) => g.page === slug).flatMap((g) => g.items);
+const { Content } = await render(project);
+---
+<Base lang={lang} title={d.title} description={d.summary} path={`projects/${slug}/`}>
+  <article class="wrap case">
+    <a href={`${link(lang)}#work`}>{s.back}</a>
+    <h1>{d.title}</h1>
+    <p class="sum">{d.summary}</p>
+    {d.steps.length > 0 && <><h2 class="cov-title">{s.coverage}</h2><Coverage lang={lang} active={d.steps} labels /></>}
+    <div class="body">
+      <dl>
+        <div><dt>{s.role}</dt><dd>{d.role}</dd></div>
+        <div><dt>{s.period}</dt><dd>{d.period}</dd></div>
+        {d.systems.length > 0 && <div><dt>{s.systems}</dt><dd>{d.systems.join(', ')}</dd></div>}
+      </dl>
+      <div class="prose"><Content />{related.length > 0 && <><h2>{s.related}</h2><ul>{related.map((r) => <li>{r[lang]}</li>)}</ul></>}</div>
+    </div>
+    <p class="next">{s.next}<br /><a href={link(lang, `projects/${next.id.split('/')[1]}/`)}>{next.data.title}</a></p>
+  </article>
+</Base>

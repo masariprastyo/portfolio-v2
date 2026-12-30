@@ -1,0 +1,31 @@
+---
+import { createRequire } from 'node:module';
+import { geoMercator, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import { terminals } from '../data/projects';
+import { t, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+// Dibaca saat build saja; browser hanya menerima SVG jadi.
+const atlas = createRequire(`${process.cwd()}/package.json`)('world-atlas/countries-50m.json');
+const indonesia = (feature(atlas, atlas.objects.countries) as any).features.find((f: any) => f.properties.name === 'Indonesia');
+const W = 1200, H = 480;
+const projection = geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], indonesia);
+const d = geoPath(projection).digits(1)(indonesia);
+const offset = { left: [-14, 6, 'end'], right: [14, 6, 'start'], top: [0, -15, 'middle'], bottom: [0, 28, 'middle'] } as const;
+const groups = (['ba', 'qa'] as const).map((as) => ({ as, label: s.mapAs[as], list: terminals.filter((x) => x.as === as) }));
+---
+<div class="map">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={s.mapAlt}>
+    <path class="land" d={d} />
+    {terminals.map((m) => {
+      const [x, y] = projection(m.at)!;
+      const [dx, dy, anchor] = offset[m.side];
+      return <g class={m.as} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}><rect x="-8" y="-8" width="16" height="16" /><text x={dx} y={dy} text-anchor={anchor}>{m.name}</text></g>;
+    })}
+  </svg>
+  <dl>
+    {groups.map((g) => <div><dt class={g.as}>{g.label} ({g.list.length})</dt><dd>{g.list.map((m) => m.name).join(', ')}</dd></div>)}
+  </dl>
+</div>

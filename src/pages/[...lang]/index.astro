@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Flow from '../../components/Flow.astro';
+import TerminalMap from '../../components/TerminalMap.astro';
+import { baProjects } from '../../data/projects';
+import Coverage from '../../components/Coverage.astro';
+import { t, link, contact, type Lang } from '../../data/site';
+export const getStaticPaths = () => [
+  { params: { lang: undefined }, props: { lang: 'id' as Lang } },
+  { params: { lang: 'en' }, props: { lang: 'en' as Lang } },
+];
+const { lang } = Astro.props;
+const s = t[lang];
+const projects = (await getCollection('projects', (p) => p.id.startsWith(`${lang}/`))).sort((a, b) => a.data.order - b.data.order);
+---
+<Base lang={lang}>
+  <section class="hero wrap">
+    <h1>{s.headline}</h1>
+    <div class="intro">
+      <p>{s.intro}</p>
+      <p class="actions"><a class="button" href={`mailto:${contact.email}`}>{s.cta}</a><a href={contact.linkedin}>LinkedIn</a></p>
+    </div>
+  </section>
+  <section class="wrap how">
+    <div class="how-head"><h2>{s.flowTitle}</h2><p>{s.flowHint}</p></div>
+    <Flow lang={lang} />
+  </section>
+  <section class="wrap" id="terminals">
+    <h2>{s.mapTitle}</h2>
+    <p class="lead">{s.mapIntro}</p>
+    <TerminalMap lang={lang} />
+  </section>
+  <section class="wrap" id="work">
+    <h2>{s.workTitle}</h2>
+    <p class="lead">{s.workIntro}</p>
+    <ul class="projects">
+      {projects.map((p) => (
+        <li>
+          <h3><a href={link(lang, `projects/${p.id.split('/')[1]}/`)}>{p.data.title}</a></h3>
+          <p>{p.data.summary}</p>
+          <div class="side">{p.data.steps.length > 0 && <Coverage lang={lang} active={p.data.steps} />}<span>{p.data.period}</span></div>
+        </li>
+      ))}
+    </ul>
+    <h2 class="all-title">{s.allTitle}</h2>
+    <p class="lead">{s.allIntro}</p>
+    <div class="all">
+      {baProjects.map((g) => <div><h3>{g.title[lang]}</h3><ul>{g.items.map((i) => <li>{i[lang]}</li>)}</ul></div>)}
+    </div>
+  </section>
+  <section class="wrap" id="career">
+    <h2>{s.careerTitle}</h2>
+    <p class="lead">{s.careerIntro}</p>
+    <ol class="career">
+      {s.career.map((c) => <li style={`--m:${c.months}`}><h3>{c.role}</h3><p class="time">{c.time}</p><p>{c.text}</p></li>)}
+    </ol>
+    <div class="facts">
+      <div><h3>{s.toolsTitle}</h3><dl>{s.tools.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+      <div><h3>{s.eduTitle}</h3><ul>{s.edu.map((e) => <li>{e}</li>)}</ul></div>
+      <div><h3>{s.earlierTitle}</h3><dl>{s.earlier.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+    </div>
+  </section>
+</Base>

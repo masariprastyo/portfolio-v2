@@ -1,0 +1,9 @@
+---
+import { steps } from '../data/flow';
+import type { Lang } from '../data/site';
+interface Props { lang: Lang; active: number[]; labels?: boolean }
+const { lang, active, labels = false } = Astro.props;
+---
+<ol class:list={['coverage', { labels }]} aria-label={active.map((n) => steps[n - 1].name[lang]).join(', ')}>
+  {steps.map((st, i) => <li class:list={{ on: active.includes(i + 1) }} title={st.name[lang]}>{labels && <span>{st.name[lang]}</span>}</li>)}
+</ol>
