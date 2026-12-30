@@ -7,34 +7,14 @@ const tone = ['b', 'l', 'y', 'b', 'l'];
 const nodes = [[70, 55], [70, 165], [200, 30], [330, 55], [330, 165], [200, 190]];
 ---
 <svg class="art" viewBox="0 0 400 220" preserveAspectRatio={slug === "implementasi-nusantara-tos" ? "xMidYMid slice" : "xMidYMid meet"} aria-hidden="true">
-  {slug === 'kesiapan-terminal-baru' ? (
-    <>
-      {[0, 1, 2, 3].map((i) => (
-        <g transform={`translate(70 ${38 + i * 38})`}>
-          <rect class={i < 3 ? 'y' : 'o'} width="24" height="24" rx="3" />
-          {i < 3 && <path class="tick" d="M6 12l5 5 8-10" />}
-          <rect class="d" x="42" y="7" width="218" height="10" rx="2" />
-          <rect class="b" x="42" y="7" width={[218, 180, 200, 80][i]} height="10" rx="2" />
-        </g>
-      ))}
-    </>
-  ) : slug === 'kepabeanan' ? (
-    <>
-      <path class="line" d="M130 110H270" />
-      <rect class="l" x="50" y="50" width="88" height="120" rx="4" />
-      {[0, 1, 2, 3, 4].map((i) => <rect class="ink" x="64" y={70 + i * 17} width={[60, 48, 60, 36, 52][i]} height="6" rx="1" />)}
-      <circle class="y" cx="200" cy="110" r="34" /><path class="tick big" d="M184 111l11 12 21-26" />
-      <rect class="b" x="262" y="78" width="96" height="64" rx="3" />
-      {[0, 1, 2, 3, 4].map((i) => <path class="rib" d={`M${278 + i * 16} 88V132`} />)}
-    </>
-  ) : slug === 'aplikasi-pendukung-operasional' ? (
+  {slug === 'aplikasi-pendukung-operasional' ? (
     <>
       {nodes.map(([x, y]) => <path class="line" d={`M200 110L${x} ${y}`} />)}
       {nodes.map(([x, y], i) => <rect class={i % 2 ? 'l' : 'b'} x={x - 27} y={y - 17} width="54" height="34" rx="4" />)}
       <rect class="y" x="160" y="80" width="80" height="60" rx="5" />
       <path class="tick" d="M178 102h44M178 118h28" />
     </>
-  ) : slug === 'konfigurasi-tarif-terminal' ? (
+  ) : slug === 'change-request' ? (
     <>
       <rect class="d" x="60" y="30" width="280" height="160" rx="5" />
       <rect class="b" x="60" y="30" width="280" height="32" rx="5" />

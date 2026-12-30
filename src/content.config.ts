@@ -8,7 +8,6 @@ const projects = defineCollection({
     title: z.string(),
     summary: z.string(),
     order: z.number(),
-    role: z.string(),
     period: z.string(),
     systems: z.array(z.string()).default([]),
     // Tahap alur kerja yang dikerjakan, 1-8. Kosongkan kalau belum pasti. Lihat src/data/flow.ts

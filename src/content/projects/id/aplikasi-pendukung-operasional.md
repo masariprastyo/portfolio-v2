@@ -1,16 +1,15 @@
 ---
 title: Aplikasi pendukung operasional
-summary: Menerjemahkan kebutuhan di sekitar TOS menjadi spesifikasi yang bisa dibangun dan diuji.
-order: 4
-role: IT Business Analyst
+summary: Sistem di sekitar TOS, dari kepabeanan dan Waiting Area sampai integrasi antarsistem.
+order: 2
 period: 2025 – sekarang
-systems: ["System Integration", "Waiting Area"]
+systems: ["CEISA 4.0", "Customs Module", "VGM", "Waiting Area", "Pelindo Hub"]
 steps: [2, 3, 4, 6]
 ---
 
 ## Konteks
 
-Di sekitar TOS ada aplikasi pendukung operasional, antara lain untuk integrasi antarsistem dan Waiting Area.
+TOS bekerja bersama aplikasi lain. Di antaranya CEISA 4.0, sistem layanan kepabeanan milik Direktorat Jenderal Bea dan Cukai, serta VGM (Verified Gross Mass), data berat kotor peti kemas yang terverifikasi.
 
 ## Yang saya kerjakan
 

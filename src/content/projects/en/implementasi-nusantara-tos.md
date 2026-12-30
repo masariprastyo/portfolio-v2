@@ -1,26 +1,21 @@
 ---
 title: Nusantara TOS implementation
-summary: Supporting the rollout of the Terminal Operating System at 11 Pelindo terminals, from training to stable operations.
+summary: Rolling out the Terminal Operating System at 12 terminals, from training to stable operations.
 order: 1
-role: Software QA, QA Lead, then IT Business Analyst
 period: 2023 – present
-systems: ["Palapa", "Praya", "Parama"]
-steps: [6, 8]
+systems: ["Praya", "Palapa", "Parama"]
+steps: [2, 6, 7, 8]
 ---
 
 ## Context
 
-Nusantara TOS consists of three applications, Palapa, Praya and Parama, implemented at Pelindo terminals. I took part at 11 of them. Each rollout goes through training, SIT, UAT, vessel trial, go-live and stabilization.
-
-## Terminals
-
-- As QA: Pontianak, Panjang, Palembang, Teluk Bayur, Jambi, Kupang, Bitung, Jayapura and Sorong.
-- As Business Analyst: Pantoloan and Banjarmasin.
+Nusantara TOS consists of three applications: Praya, Palapa and Parama. Each terminal rollout goes through training, SIT, UAT, vessel trial, go-live and stabilization.
 
 ## What I did
 
-- Supported each implementation stage so it matched operational needs.
+- Supported the implementation stages so they matched operational needs.
+- Ran gap analysis and assessed terminal readiness before go-live.
 - Logged and analyzed issues, with detailed bug reports to speed up fixes.
-- Tested APIs with Postman and validated data with SQL before release.
+- Tested APIs with Postman and validated data with SQL.
 - Wrote release notes and hotfix documentation so every change could be traced.
-- As QA Lead, coordinated 5 QA engineers: test plans, task distribution and progress tracking.
+- Monitored the system after go-live until operations were stable.

@@ -1,16 +1,15 @@
 ---
 title: Operational support applications
-summary: Turning needs around the TOS into specifications that can be built and tested.
-order: 4
-role: IT Business Analyst
+summary: Systems around the TOS, from customs and Waiting Area to system integration.
+order: 2
 period: 2025 – present
-systems: ["System Integration", "Waiting Area"]
+systems: ["CEISA 4.0", "Customs Module", "VGM", "Waiting Area", "Pelindo Hub"]
 steps: [2, 3, 4, 6]
 ---
 
 ## Context
 
-Several operational support applications sit around the TOS, including system integration and Waiting Area.
+The TOS works alongside other applications. They include CEISA 4.0, the customs service system run by Indonesia's Directorate General of Customs and Excise, and VGM (Verified Gross Mass), the verified gross weight of a container.
 
 ## What I do
 

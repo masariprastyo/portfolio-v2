@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { geoMercator, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
-import { terminals } from '../data/projects';
+import { places, projects, byPlace } from '../data/projects';
 import { t, type Lang } from '../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -13,19 +13,38 @@ const indonesia = (feature(atlas, atlas.objects.countries) as any).features.find
 const W = 1200, H = 480;
 const projection = geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], indonesia);
 const d = geoPath(projection).digits(1)(indonesia);
-const offset = { left: [-16, 8, 'end'], right: [16, 8, 'start'], top: [0, -18, 'middle'], bottom: [0, 34, 'middle'] } as const;
-const groups = (['ba', 'qa'] as const).map((as) => ({ as, label: s.mapAs[as], list: terminals.filter((x) => x.as === as) }));
+const start = 'Pontianak';
+const names = Object.keys(places);
+const everywhere = projects.filter((p) => p.everywhere);
 ---
 <div class="map">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={s.mapAlt}>
-    <path class="land" d={d} />
-    {terminals.map((m) => {
-      const [x, y] = projection(m.at)!;
-      const [dx, dy, anchor] = offset[m.side];
-      return <g class={m.as} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}><rect x="-9" y="-9" width="18" height="18" rx="2" /><text x={dx} y={dy} text-anchor={anchor}>{m.name}</text></g>;
+  <div class="sea">
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path class="land" d={d} /></svg>
+    {names.map((n) => {
+      const [x, y] = projection(places[n].at)!;
+      return <button type="button" class={places[n].side} style={`left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`} data-place={n} aria-pressed={n === start ? 'true' : 'false'}><span>{n}</span></button>;
     })}
-  </svg>
-  <dl>
-    {groups.map((g) => <div><dt class={g.as}>{g.label} ({g.list.length})</dt><dd>{g.list.map((m) => m.name).join(', ')}</dd></div>)}
-  </dl>
+  </div>
+  <p class="hint">{s.hint}</p>
+  <label>{s.pick} <select>{names.map((n) => <option selected={n === start}>{n}</option>)}</select></label>
+  <div class="at" aria-live="polite">
+    {names.map((n) => (
+      <div data-panel={n} hidden={n !== start}>
+        <h2>{n}</h2>
+        <ul>{byPlace(n).map((p) => <li class={p.kind}>{p.name[lang].replace(new RegExp(`, (Terminal )?${n}( terminal)?$`), '')}</li>)}</ul>
+      </div>
+    ))}
+    <p>{s.everywhere}: {everywhere.map((p) => p.name[lang].split(',')[0]).join(', ')}.</p>
+  </div>
 </div>
+<script>
+  const map = document.querySelector('.map')!;
+  const select = map.querySelector('select')!;
+  const show = (place: string) => {
+    map.querySelectorAll<HTMLElement>('[data-place]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.place === place)));
+    map.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== place));
+    select.value = place;
+  };
+  map.querySelectorAll<HTMLElement>('[data-place]').forEach((b) => b.addEventListener('click', () => show(b.dataset.place!)));
+  select.addEventListener('change', () => show(select.value));
+</script>
