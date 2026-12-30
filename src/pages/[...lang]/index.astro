@@ -59,8 +59,28 @@ const stats = [[list.length, s.stats.projects], [byKind('tos').length, s.stats.t
     </ol>
     <div class="facts">
       <div><h3>{s.toolsTitle}</h3><dl>{s.tools.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
-      <div><h3>{s.eduTitle}</h3><ul>{s.edu.map((e) => <li>{e}</li>)}</ul></div>
       <div><h3>{s.earlierTitle}</h3><dl>{s.earlier.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+    </div>
+  </div></section>
+  <section class="tint" id="education"><div class="wrap block learn">
+    <div>
+      <h2>{s.eduTitle}</h2>
+      <ol class="edu">
+        {s.edu.map((e) => <li><h3>{e.name}</h3><p class="by">{e.by}</p><p class="time">{e.time}</p><p>{e.text}</p></li>)}
+      </ol>
+      <h2 class="works-title">{s.worksTitle}</h2>
+      <dl class="works">{s.works.map(([k, v]) => <div><dt>{k}</dt><dd lang="id">{v}</dd></div>)}</dl>
+    </div>
+    <div>
+      <h2>{s.certTitle}</h2>
+      <ul class="certs">
+        {s.certs.map((c) => (
+          <li>
+            <svg viewBox="0 0 32 40" aria-hidden="true"><path d="M9 22v16l7-5 7 5V22" /><circle cx="16" cy="14" r="12" /><path class="ok" d="M10.500 14.500l4 4 7-8" /></svg>
+            <div><h3>{c.name}</h3>{c.by && <p class="by">{c.by}</p>}<p>{c.text}</p></div>
+          </li>
+        ))}
+      </ul>
     </div>
   </div></section>
 </Base>

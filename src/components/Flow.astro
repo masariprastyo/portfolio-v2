@@ -37,7 +37,7 @@ const path = steps.map((st, i) => {
   const wire = flow.querySelector<SVGPathElement>('.wires path')!;
   const token = flow.querySelector<HTMLElement>('.track i')!;
   const buttons = [...flow.querySelectorAll<HTMLButtonElement>('.step')];
-  const narrow = matchMedia('(max-width: 859px)');
+  const narrow = matchMedia('(max-width: 999px)');
   let current = buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
   let run = 0;
   // Di layar sempit, penjelasan muncul tepat di bawah langkah yang dipilih.
