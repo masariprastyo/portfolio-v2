@@ -3,7 +3,7 @@ title: Aplikasi pendukung operasional
 summary: Sistem di sekitar TOS, dari kepabeanan dan Waiting Area sampai integrasi antarsistem.
 order: 2
 period: 2025 – sekarang
-systems: ["CEISA 4.0", "Customs Module", "VGM", "Waiting Area", "Pelindo Hub"]
+systems: ["CEISA 4.0", "Customs Module", "VGM", "Waiting Area", "Common Gate", "Pelindo Hub"]
 steps: [2, 3, 4, 6]
 ---
 

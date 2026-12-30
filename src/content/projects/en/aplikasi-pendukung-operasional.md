@@ -3,7 +3,7 @@ title: Operational support applications
 summary: Systems around the TOS, from customs and Waiting Area to system integration.
 order: 2
 period: 2025 – present
-systems: ["CEISA 4.0", "Customs Module", "VGM", "Waiting Area", "Pelindo Hub"]
+systems: ["CEISA 4.0", "Customs Module", "VGM", "Waiting Area", "Common Gate", "Pelindo Hub"]
 steps: [2, 3, 4, 6]
 ---
 

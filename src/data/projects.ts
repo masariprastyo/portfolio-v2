@@ -93,6 +93,8 @@ export const projects: Project[] = [
     desc: { id: 'Verified Gross Mass: berat kotor peti kemas yang wajib diverifikasi sebelum dimuat ke kapal.', en: 'Verified Gross Mass: the container weight that must be verified before loading on a ship.' } },
   { kind: 'support', group: 'operations', place: 'Belawan', name: same('Waiting Area, Belawan'),
     desc: { id: 'Aplikasi pendukung untuk area tunggu di Belawan.', en: 'A support application for the waiting area in Belawan.' } },
+  { kind: 'support', group: 'operations', place: 'Belawan', name: { id: 'Common Gate, Belawan', en: 'Common Gate, Belawan' },
+    desc: { id: 'Aplikasi untuk gerbang yang dipakai bersama di Belawan.', en: 'An application for the shared gate in Belawan.' } },
   { kind: 'support', group: 'integration', name: { id: 'Integrasi Pelindo Hub', en: 'Pelindo Hub integration' },
     desc: { id: 'Menghubungkan aplikasi terminal dengan Pelindo Hub.', en: 'Connecting terminal applications with Pelindo Hub.' } },
   { kind: 'support', group: 'integration', name: { id: 'Integrasi pembayaran host-to-host Praya dengan mitra', en: 'Host-to-host payment integration between Praya and a partner' },
