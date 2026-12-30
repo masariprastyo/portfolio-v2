@@ -32,7 +32,7 @@ export const kinds: { key: Kind; page: string; name: Text }[] = [
 
 interface Project { kind: Kind; name: Text; short?: string; live?: string; place?: string; everywhere?: boolean }
 const same = (s: string): Text => ({ id: s, en: s });
-// Terminal Nusantara TOS: nama, bulan go-live (tahun-bulan), lokasi pada peta.
+// Hanya terminal yang go-live sejak Mei 2023. Isi: nama, bulan go-live (tahun-bulan), lokasi pada peta.
 const tos = (terminal: string, live: string, place = terminal): Project => ({
   kind: 'tos', place, short: terminal, live,
   name: { id: `Nusantara TOS, ${terminal}`, en: `Nusantara TOS, ${terminal}` },
@@ -46,8 +46,6 @@ const ceisa = (site: string, place = site): Project => ({
 
 // Semua proyek. Tambahkan satu baris di sini; peta, daftar, dan jumlahnya ikut berubah.
 export const projects: Project[] = [
-  tos('T009 Priok', '2022-02', 'Jakarta'),
-  tos('Terminal Petikemas Makassar (TPM)', '2022-10', 'Makassar'),
   tos('Ambon', '2023-08'),
   tos('Pontianak', '2023-09'),
   tos('Makassar New Port (MNP)', '2023-12', 'Makassar'),

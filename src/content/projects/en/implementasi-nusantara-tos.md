@@ -1,6 +1,6 @@
 ---
 title: Nusantara TOS implementation
-summary: A Terminal Operating System now running at 20 terminals, from training to stable operations.
+summary: Terminal Operating System rollouts at 18 terminals since 2023, from training to stable operations.
 order: 1
 period: 2023 – present
 systems: ["Praya", "Palapa", "Parama"]
