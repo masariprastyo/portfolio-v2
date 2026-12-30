@@ -1,0 +1,16 @@
+{
+  "name": "Masari Pras Tyo",
+  "short_name": "Masari",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#08313d",
+  "theme_color": "#08313d",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
