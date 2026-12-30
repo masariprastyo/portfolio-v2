@@ -1,0 +1,7 @@
+---
+import { apps } from '../data/projects';
+import type { Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<dl class="apps">{apps.map((a) => <div><dt>{a.name}</dt><dd><strong>{a.role[lang]}</strong>{a.desc[lang]}</dd></div>)}</dl>

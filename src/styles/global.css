@@ -59,7 +59,28 @@ dd { margin: 0; }
 .button:hover { background: #fff; border-color: #fff; }
 .button.ghost { background: none; color: #fff; border-color: #5d8c99; }
 .button.ghost:hover { border-color: #fff; }
-@media (min-width: 1180px) { .hero > .wrap { grid-template-columns: 5fr 7fr; } .stats { grid-column: 1 / -1; } }
+@media (min-width: 1180px) { .hero > .wrap { grid-template-columns: 5fr 7fr; } }
+.hero.home { padding-top: 0; }
+.home > .wrap { grid-template-columns: 1fr; }
+.home .intro { padding-top: clamp(2rem, 4vw, 3.5rem); }
+/* Foto digantung seperti peti kemas dari derek. */
+.portrait { width: min(15rem, 70%); justify-self: center; }
+.portrait svg { display: block; width: 100%; height: 3.25rem; }
+.portrait path { stroke: #6fa3b1; stroke-width: 2; vector-effect: non-scaling-stroke; } .portrait rect { fill: var(--pale); }
+.portrait img { display: block; width: 100%; height: auto; border: 6px solid var(--crane); border-radius: 4px; }
+@media (max-width: 699px) { .portrait { order: -1; } .home .intro { padding-top: 0; } }
+@media (min-width: 700px) {
+  .home > .wrap { grid-template-columns: 1fr auto; align-items: end; column-gap: clamp(2rem, 6vw, 5rem); }
+  .portrait { width: clamp(14rem, 25vw, 19rem); align-self: start; }
+  .home .intro { align-self: center; padding-block: 2rem; }
+  .home .map, .home .stats { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) {
+  .home .map { display: grid; grid-template-columns: 2.1fr 1fr; gap: 0 2.5rem; align-items: center; }
+  .home .sea, .home .hint { grid-column: 1; } .home .at { grid-column: 2; grid-row: 1; margin: 0; align-self: stretch; }
+  .home .at .panels { flex: 1; }
+  .home h1 { font-size: clamp(2.75rem, 4.6vw, 3.75rem); }
+}
 @media (min-width: 700px) and (max-width: 1179px) { .case .hero > .wrap { grid-template-columns: 1fr 1fr; } }
 
 @media (max-width: 359px) { .lang svg { display: none; } .top nav { gap: 0 .8rem; } }
@@ -117,21 +138,39 @@ dd { margin: 0; }
 .groups article > div { padding: 1.5rem 1.6rem 1.6rem; display: flex; flex-direction: column; gap: .75rem; flex: 1; }
 .groups .art { height: 11rem; }
 .groups h3 { font-size: 1.5rem; display: flex; gap: .7rem; align-items: center; }
-.groups .tos li { display: flex; justify-content: space-between; gap: .75rem; }
 .when { color: var(--soft); font-size: .9375rem; white-space: nowrap; }
 .panels li span { color: var(--pale); }
 .count { background: var(--crane); color: #08313d; border-radius: 5px; min-width: 2.4rem; padding: .3rem .4rem; text-align: center; font-size: 1.25rem; line-height: 1.2; }
-.groups li { padding-block: .5rem; border-top: 1px solid var(--line); line-height: 1.4; }
+.groups li { padding-block: .45rem; border-top: 1px solid var(--line); line-height: 1.4; }
 .groups a { margin-top: auto; padding-top: .5rem; align-self: flex-start; font-weight: 650; }
-.groups .tos ul { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 1.5rem; }
-@media (max-width: 559px) { .groups article > div { padding: 1.25rem; } .groups .tos li { flex-direction: column; justify-content: flex-start; gap: 0; } }
-@media (min-width: 640px) and (max-width: 859px) { .groups .support ul { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 1.5rem; } }
+@media (max-width: 559px) { .groups article > div { padding: 1.25rem; } }
 @media (min-width: 860px) {
   .groups { grid-template-columns: repeat(2, 1fr); }
   .groups .tos { grid-column: 1 / -1; }
   .groups .tos .art { height: 17rem; }
-  .groups .tos ul { grid-template-columns: repeat(3, 1fr); }
-}
+  }
+
+.groups h4 { font: 700 1.0625rem/1.3 'Red Hat Display Variable', sans-serif; }
+.tos h4 { margin-top: .75rem; }
+.apps { display: grid; gap: .75rem; }
+.apps > div { background: var(--tint); border-left: 4px solid var(--crane); border-radius: 0 6px 6px 0; padding: .85rem 1.1rem; line-height: 1.45; }
+.apps dt { font: 700 1.1875rem/1.3 'Red Hat Display Variable', sans-serif; }
+.apps strong { display: block; font-weight: 600; }
+.apps dd { color: var(--soft); } .apps dd strong { color: var(--ink); }
+.years { display: grid; gap: 1.5rem 2rem; }
+.years > li { padding: 0; border: 0; }
+.year { display: flex; gap: .6rem; align-items: baseline; border-bottom: 3px solid var(--sea); padding-bottom: .35rem; }
+.years > li:last-child .year { border-color: var(--crane); }
+.year strong { font: 800 1.5rem/1 'Red Hat Display Variable', sans-serif; }
+.year span { color: var(--soft); font-size: .9375rem; }
+.years ul li { display: flex; justify-content: space-between; gap: .75rem; padding-block: .45rem; border: 0; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.subs { display: grid; gap: 1.75rem; }
+.subs h4 span { color: var(--soft); font-weight: 500; }
+.subs p { color: var(--soft); line-height: 1.45; margin: .15rem 0 .6rem; }
+@media (min-width: 480px) { .years { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 640px) { .apps { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 640px) and (max-width: 859px) { .subs { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 960px) { .years { grid-template-columns: repeat(4, 1fr); } }
 
 .flow { margin-top: 2rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .step { font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--soft); cursor: pointer; text-align: left; }
@@ -214,9 +253,9 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0 2rem; font-weight: 600; margi
 .coverage li.on { background: var(--crane); color: #08313d; font-weight: 650; }
 @media (min-width: 860px) { .coverage { grid-template-columns: repeat(8, 1fr); } .coverage li { min-height: 3.75rem; } }
 .body { display: grid; gap: 2.5rem 4rem; margin-top: 3rem; }
-.body dl { display: grid; gap: 1.25rem; align-content: start; }
-.body dt { color: var(--soft); }
-.body dd { font-weight: 600; }
+.body .info { display: grid; gap: 1.25rem; align-content: start; }
+.body .info dt { color: var(--soft); }
+.body .info dd { font-weight: 600; }
 .prose { max-width: 65ch; }
 .prose h2 { font-size: 1.5rem; margin: 2.25rem 0 .75rem; }
 .prose h2:first-child { margin-top: 0; }
@@ -224,6 +263,16 @@ footer ul { display: flex; flex-wrap: wrap; gap: 0 2rem; font-weight: 600; margi
 .prose p + p { margin-top: 1rem; }
 .prose img { max-width: 100%; height: auto; }
 @media (min-width: 860px) { .body { grid-template-columns: 1fr 2.4fr; } }
+.prose .apps { margin-top: .5rem; }
+.stages { counter-reset: n; display: grid; gap: .75rem; }
+.stages li { counter-increment: n; position: relative; padding-left: 2.75rem; line-height: 1.5; }
+.stages li::before { content: counter(n); position: absolute; left: 0; top: .1rem; width: 1.85rem; height: 1.85rem; display: grid; place-items: center; background: var(--crane); color: #08313d; border-radius: 4px; font-weight: 700; }
+.stages strong { display: block; }
+.sub { margin-top: 2.75rem; }
+.sub dl { margin-top: 1rem; }
+.sub dl > div { padding-block: .75rem; border-top: 1px solid var(--line); line-height: 1.5; }
+.sub dt { font-weight: 600; } .sub dd { color: var(--soft); }
+.by-year { margin-top: 3.5rem; } .by-year h2 { font-size: 1.5rem; margin-bottom: 1.25rem; }
 .next { margin-block: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--soft); }
 .next a { font: 700 1.375rem 'Red Hat Display Variable', sans-serif; color: var(--ink); }
 

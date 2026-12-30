@@ -1,0 +1,15 @@
+---
+import { byYear, month } from '../data/projects';
+import { t, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+---
+<ol class="years">
+  {byYear().map(({ year, items }) => (
+    <li>
+      <p class="year"><strong>{year}</strong> <span>{items.length} {s.terminals}</span></p>
+      <ul>{items.map((p) => <li><span>{p.short}</span><span class="when">{month(p.live!, lang).split(' ')[0]}</span></li>)}</ul>
+    </li>
+  ))}
+</ol>

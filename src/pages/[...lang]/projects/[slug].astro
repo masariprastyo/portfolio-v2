@@ -1,9 +1,11 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import Years from '../../../components/Years.astro';
+import Apps from '../../../components/Apps.astro';
 import Art from '../../../components/Art.astro';
 import Coverage from '../../../components/Coverage.astro';
-import { kinds, byKind, month } from '../../../data/projects';
+import { kinds, byKind, groups, byGroup, stages } from '../../../data/projects';
 import { t, link, type Lang } from '../../../data/site';
 export async function getStaticPaths() {
   const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -17,7 +19,7 @@ export async function getStaticPaths() {
 const { project, lang, slug, next } = Astro.props;
 const s = t[lang];
 const d = project.data;
-const related = byKind(kinds.find((k) => k.page === slug)!.key);
+const kind = kinds.find((k) => k.page === slug)!.key;
 const { Content } = await render(project);
 ---
 <Base lang={lang} title={d.title} description={d.summary} path={`projects/${slug}/`}>
@@ -33,12 +35,27 @@ const { Content } = await render(project);
     <div class="wrap">
     {d.steps.length > 0 && <><h2 class="cov-title">{s.coverage}</h2><Coverage lang={lang} active={d.steps} labels /></>}
     <div class="body">
-      <dl>
+      <dl class="info">
         <div><dt>{s.period}</dt><dd>{d.period}</dd></div>
         {d.systems.length > 0 && <div><dt>{s.systems}</dt><dd>{d.systems.join(', ')}</dd></div>}
       </dl>
-      <div class="prose"><Content /><h2>{s.related} ({related.length})</h2><ul>{related.map((r) => <li>{r.short ?? r.name[lang]}{r.live && `, go-live ${month(r.live, lang)}`}</li>)}</ul></div>
+      <div class="prose"><Content />
+        {kind === 'tos' ? (
+          <>
+            <h2>{s.appsTitle}</h2><Apps lang={lang} />
+            <h2>{s.stagesTitle}</h2>
+            <ol class="stages">{stages.map((x) => <li><strong>{lang === 'id' && x.name === 'Stabilization' ? 'Stabilisasi' : x.name}</strong> {x.desc[lang]}</li>)}</ol>
+          </>
+        ) : groups.filter((g) => g.kind === kind).map((g) => (
+          <section class="sub">
+            <h2>{g.name[lang]}</h2>
+            <p>{g.desc[lang]}</p>
+            <dl>{byGroup(g.key).map((r) => <div><dt>{r.name[lang]}</dt>{r.desc && <dd>{r.desc[lang]}</dd>}</div>)}</dl>
+          </section>
+        ))}
+      </div>
     </div>
+    {kind === 'tos' && <section class="by-year"><h2>{s.yearsTitle} ({byKind(kind).length} {s.terminals})</h2><Years lang={lang} /></section>}
     <p class="next">{s.next}<br /><a href={link(lang, `projects/${next.id.split('/')[1]}/`)}>{next.data.title}</a></p>
     </div>
   </article>

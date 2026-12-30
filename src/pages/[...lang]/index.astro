@@ -3,9 +3,11 @@ import { getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Flow from '../../components/Flow.astro';
 import TerminalMap from '../../components/TerminalMap.astro';
-import { kinds, byKind, projects as list, places, month } from '../../data/projects';
+import { kinds, byKind, projects as list, places, groups as subgroups, byGroup } from '../../data/projects';
+import Years from '../../components/Years.astro';
+import Apps from '../../components/Apps.astro';
 import Art from '../../components/Art.astro';
-import { t, link, contact, type Lang } from '../../data/site';
+import { t, link, asset, contact, type Lang } from '../../data/site';
 export const getStaticPaths = () => [
   { params: { lang: undefined }, props: { lang: 'id' as Lang } },
   { params: { lang: 'en' }, props: { lang: 'en' as Lang } },
@@ -16,12 +18,16 @@ const groups = await Promise.all(kinds.map(async (k) => ({ ...k, items: byKind(k
 const stats = [[list.length, s.stats.projects], [byKind('tos').length, s.stats.tos], [byKind('support').length, s.stats.support], [Object.keys(places).length, s.stats.places]];
 ---
 <Base lang={lang}>
-  <section class="hero">
+  <section class="hero home">
     <div class="wrap">
       <div class="intro">
         <h1>{s.headline}</h1>
         <p>{s.intro}</p>
         <p class="actions"><a class="button" href={`mailto:${contact.email}`}>{s.cta}</a><a class="button ghost" href={contact.linkedin}>LinkedIn</a></p>
+      </div>
+      <div class="portrait">
+        <svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><path d="M60 0V80M240 0V80" /><rect x="30" y="78" width="240" height="12" /></svg>
+        <img src={asset('masari-800.webp')} srcset={`${asset('masari-400.webp')} 400w, ${asset('masari-800.webp')} 800w`} sizes="(min-width: 700px) 304px, 240px" width="800" height="1000" alt={s.photo} fetchpriority="high" />
       </div>
       <TerminalMap lang={lang} />
       <ul class="stats">{stats.map(([n, l]) => <li><strong>{n}</strong> <span>{l}</span></li>)}</ul>
@@ -37,7 +43,17 @@ const stats = [[list.length, s.stats.projects], [byKind('tos').length, s.stats.t
           <div>
             <h3><span class="count">{g.items.length}</span> {g.name[lang]}</h3>
             <p>{g.data.summary}</p>
-            <ul>{g.items.map((p) => <li>{p.short ?? p.name[lang]}{p.live && <span class="when">{month(p.live, lang)}</span>}</li>)}</ul>
+            {g.key === 'tos' ? <><Apps lang={lang} /><h4>{s.yearsTitle}</h4><Years lang={lang} /></> : (
+              <div class="subs">
+                {subgroups.filter((x) => x.kind === g.key).map((x) => (
+                  <section>
+                    <h4>{x.name[lang]} <span>{byGroup(x.key).length}</span></h4>
+                    <p>{x.desc[lang]}</p>
+                    <ul>{byGroup(x.key).map((p) => <li>{p.name[lang]}</li>)}</ul>
+                  </section>
+                ))}
+              </div>
+            )}
             <a href={link(lang, `projects/${g.page}/`)} aria-label={`${s.detail}: ${g.name[lang]}`}>{s.detail}</a>
           </div>
         </article>
