@@ -15,6 +15,7 @@ const path = steps.map((st, i) => {
   <div class="board">
     {lanes.map((l, i) => <div class:list={['lane', { mine: i === 1 }]} style={`--r:${i + 1}`}><span>{l[lang]}</span></div>)}
     <svg class="wires" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true"><path d={path} /></svg>
+    <div class="track" aria-hidden="true"><i></i></div>
     {steps.map((st, i) => (
       <button type="button" class:list={['step', { mine: st.lane === 1 }]} style={`--c:${i + 2};--r:${st.lane + 1}`}
         aria-pressed={i === start ? 'true' : 'false'} data-detail={st.detail[lang]} data-output={st.output[lang]}>
@@ -30,21 +31,57 @@ const path = steps.map((st, i) => {
   </div>
 </div>
 <script>
+  import { whileVisible } from '../scripts/motion';
   const flow = document.querySelector('.flow')!;
   const detail = flow.querySelector<HTMLElement>('.detail')!;
+  const wire = flow.querySelector<SVGPathElement>('.wires path')!;
+  const token = flow.querySelector<HTMLElement>('.track i')!;
   const buttons = [...flow.querySelectorAll<HTMLButtonElement>('.step')];
   const narrow = matchMedia('(max-width: 859px)');
+  let current = buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+  let run = 0;
   // Di layar sempit, penjelasan muncul tepat di bawah langkah yang dipilih.
-  const place = () => {
-    const current = buttons.find((b) => b.getAttribute('aria-pressed') === 'true')!;
-    narrow.matches ? current.after(detail) : flow.append(detail);
-  };
-  buttons.forEach((b) => b.addEventListener('click', () => {
+  const place = () => (narrow.matches ? buttons[current].after(detail) : flow.append(detail));
+  const select = (n: number) => {
+    current = n;
+    const b = buttons[n];
     buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     detail.querySelector('h3')!.textContent = b.querySelector('.what')!.textContent;
     detail.querySelector('.text')!.textContent = b.dataset.detail!;
     detail.querySelector('.out span')!.textContent = b.dataset.output!;
     place();
+  };
+  // Panjang garis sampai tiap langkah: 100 ke samping, ditambah 100 per baris yang dilewati.
+  const lane = (b: HTMLElement) => Number(b.style.getPropertyValue('--r'));
+  const stops = buttons.map((_, i) => buttons.slice(1, i + 1).reduce((sum, b, k) => sum + 100 + 100 * Math.abs(lane(b) - lane(buttons[k])), 0));
+  const travel = (to: number) => {
+    const id = ++run, from = stops[current], began = performance.now();
+    const ms = 500 + (stops[to] - from) * 2;
+    token.style.opacity = '1';
+    const frame = (now: number) => {
+      if (id !== run) return;
+      const k = Math.min(1, Math.max(0, (now - began) / ms));
+      const p = wire.getPointAtLength(from + (stops[to] - from) * k);
+      token.style.left = `${p.x / 8}%`;
+      token.style.top = `${p.y / 4}%`;
+      if (k < 1) requestAnimationFrame(frame);
+      else { token.style.opacity = '0'; select(to); }
+    };
+    requestAnimationFrame(frame);
+  };
+  const walk = whileVisible(flow, 3600, () => {
+    // Di HP daftarnya akan bergeser-geser, jadi langkah hanya berganti saat disentuh.
+    if (narrow.matches) return;
+    detail.setAttribute('aria-live', 'off');
+    const next = (current + 1) % buttons.length;
+    next === 0 ? select(0) : travel(next);
+  });
+  buttons.forEach((b, i) => b.addEventListener('click', () => {
+    run++;
+    token.style.opacity = '0';
+    walk.hold(9000);
+    detail.setAttribute('aria-live', 'polite');
+    select(i);
   }));
   narrow.addEventListener('change', place);
   place();

@@ -25,7 +25,7 @@ const everywhere = projects.filter((p) => p.everywhere);
       return <button type="button" class={places[n].side} style={`left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`} data-place={n} aria-pressed={n === start ? 'true' : 'false'}><span>{n}</span></button>;
     })}
   </div>
-  <div class="tools"><p class="hint">{s.hint}</p><button class="pause" type="button" hidden data-pause={s.pause} data-play={s.play}>{s.pause}</button></div>
+  <p class="hint">{s.hint}</p>
   <label>{s.pick} <select>{names.map((n) => <option selected={n === start}>{n}</option>)}</select></label>
   <div class="at" aria-live="polite">
     <div class="panels">
@@ -40,14 +40,13 @@ const everywhere = projects.filter((p) => p.everywhere);
   </div>
 </div>
 <script>
+  import { still, whileVisible } from '../scripts/motion';
   const map = document.querySelector<HTMLElement>('.map')!;
   const select = map.querySelector('select')!;
   const at = map.querySelector('.at')!;
-  const pause = map.querySelector<HTMLButtonElement>('.pause')!;
   const route = map.querySelector<SVGPathElement>('.route')!;
   const ship = map.querySelector<SVGCircleElement>('.ship')!;
   const points = [...map.querySelectorAll<HTMLElement>('[data-place]')];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const names = points.map((b) => b.dataset.place!);
   let current = select.value;
   let voyage = 0; // nomor pelayaran; yang lama berhenti saat yang baru mulai
@@ -65,7 +64,7 @@ const everywhere = projects.filter((p) => p.everywhere);
   // Gambar rute dari lokasi sekarang ke tujuan, dengan kapal di ujungnya.
   const sail = (to: string, ms: number, arrive?: () => void) => {
     const id = ++voyage;
-    if (calm.matches || to === current) { arrive?.(); return; }
+    if (still() || to === current) { arrive?.(); return; }
     const [x1, y1] = xy(current), [x2, y2] = xy(to);
     const lift = Math.min(90, Math.hypot(x2 - x1, y2 - y1) * 0.25);
     route.setAttribute('d', `M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 - lift} ${x2} ${y2}`);
@@ -86,32 +85,18 @@ const everywhere = projects.filter((p) => p.everywhere);
     requestAnimationFrame(frame);
   };
 
-  // Tur otomatis: berhenti saat dijeda, tidak terlihat, atau pengunjung memilih sendiri.
-  let touring = !calm.matches, visible = false, over = false;
-  const label = () => (pause.textContent = touring ? pause.dataset.pause! : pause.dataset.play!);
-  const setTour = (on: boolean) => {
-    touring = on;
-    at.setAttribute('aria-live', on ? 'off' : 'polite');
-    label();
-  };
+  // Tur berjalan terus. Setelah pengunjung memilih sendiri, tur menunggu sebentar lalu lanjut.
   const choose = (place: string) => {
-    setTour(false);
+    at.setAttribute('aria-live', 'polite');
+    tour.hold(9000);
     sail(place, 700);
     show(place);
   };
+  const tour = whileVisible(map, 4200, () => {
+    at.setAttribute('aria-live', 'off');
+    const next = names[(names.indexOf(current) + 1) % names.length];
+    sail(next, 1300, () => show(next));
+  });
   points.forEach((b) => b.addEventListener('click', () => choose(b.dataset.place!)));
   select.addEventListener('change', () => choose(select.value));
-  pause.addEventListener('click', () => { if (touring) { voyage++; route.style.opacity = ship.style.opacity = '0'; } setTour(!touring); over = false; });
-  map.addEventListener('pointerenter', (e) => (over = e.pointerType === 'mouse'));
-  map.addEventListener('pointerleave', () => (over = false));
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 }).observe(map);
-  if (!calm.matches) {
-    pause.hidden = false;
-    setTour(true);
-    setInterval(() => {
-      if (!touring || !visible || over || document.hidden || (document.activeElement !== pause && map.contains(document.activeElement))) return;
-      const next = names[(names.indexOf(current) + 1) % names.length];
-      sail(next, 1300, () => show(next));
-    }, 4800);
-  }
 </script>

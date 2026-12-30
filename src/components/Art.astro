@@ -2,42 +2,60 @@
 // Ilustrasi tiap proyek, digambar dari bentuk sederhana. Proyek tanpa gambar khusus memakai tumpukan peti kemas.
 interface Props { slug: string }
 const { slug } = Astro.props;
-const stacks = [3, 4, 2, 5, 3, 4, 1];
-const tone = ['b', 'l', 'y', 'b', 'l'];
 const nodes = [[70, 55], [70, 165], [200, 30], [330, 55], [330, 165], [200, 190]];
+const tone = ['b', 'l', 'y', 'b', 'l'];
+const quay = slug === 'implementasi-nusantara-tos';
+// Dermaga: tumpukan di kapal dan di lapangan, [x, jumlah tingkat].
+const pile = (cols: number[][], ground: number) => cols.flatMap(([x, n], c) => [...Array(n)].map((_, r) => ({ x, y: ground - 27 * (r + 1), tone: tone[(c * 2 + r * 3) % 5] })));
+const boxes = [
+  ...pile([[220, 2], [280, 3], [340, 2], [400, 3], [460, 2]], 214),
+  ...pile([[740, 2], [800, 3], [860, 2], [920, 4], [980, 3], [1040, 2], [1100, 3]], 250),
+];
+const ribs = 'M10 6V19M22 6V19M34 6V19M46 6V19';
 ---
-<svg class="art" style={`view-transition-name: art-${slug}`} viewBox="0 0 400 220" preserveAspectRatio={slug === "implementasi-nusantara-tos" ? "xMidYMid slice" : "xMidYMid meet"} aria-hidden="true">
-  {slug === 'aplikasi-pendukung-operasional' ? (
-    <>
-      {nodes.map(([x, y], i) => <path class="line link" pathLength="1" style={`--i:${i}`} d={`M200 110L${x} ${y}`} />)}
-      {nodes.map(([x, y], i) => <rect class={`node ${i % 2 ? 'l' : 'b'}`} style={`--i:${i}`} x={x - 27} y={y - 17} width="54" height="34" rx="4" />)}
-      <rect class="y" x="160" y="80" width="80" height="60" rx="5" />
-      <path class="tick" d="M178 102h44M178 118h28" />
-    </>
-  ) : slug === 'change-request' ? (
-    <>
-      <rect class="d" x="60" y="30" width="280" height="160" rx="5" />
-      <rect class="b" x="60" y="30" width="280" height="32" rx="5" />
-      {[0, 1, 2, 3].map((i) => (
-        <g transform={`translate(60 ${70 + i * 29})`}>
-          {i === 1 && <rect class="y mark" x="-10" y="-4" width="300" height="28" rx="3" />}
-          <rect class={i === 1 ? 'ink' : 'l'} x="16" y="6" width={[90, 120, 74, 104][i]} height="8" rx="1" />
-          <rect class={i === 1 ? 'ink' : 'l'} x={[206, 194, 214, 200][i]} y="6" width={[58, 70, 50, 64][i]} height="8" rx="1" />
-        </g>
-      ))}
-    </>
-  ) : (
-    <>
-      <path class="line" d="M40 192V34H360V192M40 58H360M92 34L66 58M308 34L334 58M208 58V86" />
-      {stacks.map((n, c) => [...Array(n)].map((_, r) => (
-        <g transform={`translate(${56 + c * 42} ${170 - r * 22})`}>
-          <g class="box" style={`--i:${c + r * 2}`}>
-            <rect class={tone[(c * 2 + r * 3) % 5]} width="39" height="20" rx="1.5" />
-            <path class="rib" d="M8 5V15M16 5V15M24 5V15M32 5V15" />
+{quay ? (
+  <svg class="art quay" style={`view-transition-name: art-${slug}`} viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><clipPath id="below-beam"><rect x="380" y="72" width="600" height="230" /></clipPath></defs>
+    <path class="hull" d="M96 214H548L522 268H132Z" />
+    <rect class="l" x="128" y="150" width="62" height="64" rx="3" /><rect class="l" x="140" y="126" width="36" height="24" rx="2" />
+    <path class="tick" d="M140 168H178M140 184H178" />
+    {boxes.map((b) => <g transform={`translate(${b.x} ${b.y})`}><rect class={b.tone} width="56" height="25" rx="2" /><path class="rib" d={ribs} /></g>)}
+    <g class="on-ship"><g transform="translate(460 133)"><rect class="y" width="56" height="25" rx="2" /><path class="rib" d={ribs} /></g></g>
+    <g class="on-yard"><g transform="translate(740 169)"><rect class="y" width="56" height="25" rx="2" /><path class="rib" d={ribs} /></g></g>
+    <path class="line" d="M610 250V34M700 250V34M610 150H700M400 66H900M610 34L410 66M700 34L890 66M610 34H700" />
+    <g class="trolley-clip" clip-path="url(#below-beam)">
+      <g class="trolley"><g class="hoist">
+        <path class="cable" d="M470 -200V-6M506 -200V-6" /><rect class="l" x="460" y="-7" width="56" height="6" rx="1" />
+        <g class="load" transform="translate(460 0)"><rect class="y" width="56" height="25" rx="2" /><path class="rib" d={ribs} /></g>
+      </g></g>
+    </g>
+    <g class="trolley"><rect class="l" x="464" y="58" width="48" height="16" rx="2" /></g>
+    <rect class="ground" x="560" y="250" width="640" height="50" />
+    <g class="water"><path d={`M-80 262${'q20 -9 40 0t40 0'.repeat(9)}V300H-80Z`} /></g>
+    <rect class="ground" x="560" y="250" width="640" height="50" />
+  </svg>
+) : (
+  <svg class="art" style={`view-transition-name: art-${slug}`} viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    {slug === 'aplikasi-pendukung-operasional' ? (
+      <>
+        {nodes.map(([x, y]) => <path class="line" d={`M${x} ${y}L200 110`} />)}
+        {nodes.map(([x, y], i) => <path class="pulse" pathLength="1" style={`--i:${i}`} d={`M${x} ${y}L200 110`} />)}
+        {nodes.map(([x, y], i) => <rect class={i % 2 ? 'l' : 'b'} x={x - 27} y={y - 17} width="54" height="34" rx="4" />)}
+        <rect class="y" x="160" y="80" width="80" height="60" rx="5" />
+        <path class="tick" d="M178 102h44M178 118h28" />
+      </>
+    ) : (
+      <>
+        <rect class="d" x="60" y="30" width="280" height="160" rx="5" />
+        <rect class="b" x="60" y="30" width="280" height="32" rx="5" />
+        <rect class="y mark" x="50" y="67" width="300" height="28" rx="3" />
+        {[0, 1, 2, 3].map((i) => (
+          <g class="row" style={`--i:${i}`} transform={`translate(60 ${71 + i * 29})`}>
+            <rect x="16" y="6" width={[90, 120, 74, 104][i]} height="8" rx="1" />
+            <rect x={[206, 194, 214, 200][i]} y="6" width={[58, 70, 50, 64][i]} height="8" rx="1" />
           </g>
-        </g>
-      )))}
-      <path class="line" d="M20 193H380" />
-    </>
-  )}
-</svg>
+        ))}
+      </>
+    )}
+  </svg>
+)}
